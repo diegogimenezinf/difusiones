@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#128c7e">
+<title>Difusiones</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f6f5,#0f1513);--card:light-dark(#fff,#18201d);--ink:light-dark(#14201b,#e8efec);
+  --muted:light-dark(#5d6b65,#9aa9a2);--line:light-dark(#dde3e0,#2a3531);--acc:#128c7e;--acc2:light-dark(#e3f3f0,#163a34);--warn:#c0392b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:22px;line-height:1.1}
+main{max-width:640px;margin:0 auto;padding:12px 10px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 10px}
+textarea,input[type=text],input[type=tel],input[type=search],select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.grande{width:100%;min-height:54px;font-size:17px;font-weight:600}
+.peligro{color:var(--warn)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:22px;cursor:pointer;background:var(--bg)}
+.chip:has(input:checked){background:var(--acc2);border-color:var(--acc)}
+.chip input{width:18px;height:18px;accent-color:var(--acc)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:8px 0}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.lista li:first-child{border-top:0}
+.info{flex:1 1 160px}
+.info b{display:block;font-weight:600}
+.info small{color:var(--muted);font-size:13px}
+.acc{display:flex;gap:6px;flex-wrap:wrap}
+li.hecho b{text-decoration:line-through;color:var(--muted)}
+.muted{color:var(--muted);font-size:14px}
+.pasos{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+#aviso{min-height:1.2em;font-size:14px;margin-top:6px}
+#aviso.err{color:var(--warn)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1}
+.tabs button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);font-weight:600}
+.barra{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
+.barra i{display:block;height:100%;background:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>Difusiones</h1></header>
+<main>
+
+<section>
+  <h2>1. Enviar imagen</h2>
+  <button class="grande" id="btnFotos">Elegir imagen</button>
+  <input type="file" id="fotos" accept="image/*" multiple hidden>
+  <div class="fotos" id="previas"></div>
+  <textarea id="texto" placeholder="Texto que acompaña la imagen (opcional)"></textarea>
+  <div class="fila"><button class="pri grande" id="compartir">Compartir en WhatsApp</button></div>
+  <div id="aviso" role="status"></div>
+  <ol class="pasos" id="pasos"></ol>
+</section>
+
+<section>
+  <h2>2. Contactos de cada difusión</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="fila"><button id="renombrar">Cambiar nombre</button><span class="muted" id="cuenta"></span></div>
+  <input type="search" id="buscar" placeholder="Buscar...">
+  <ul class="lista" id="contactos"></ul>
+  <h2 style="margin-top:14px">Agregar contacto</h2>
+  <input type="text" id="nombre" placeholder="Nombre" autocomplete="off" style="margin-bottom:8px">
+  <input type="tel" id="telefono" placeholder="Teléfono (ej. 099123456)" autocomplete="off">
+  <div class="fila" id="listasNuevo"></div>
+  <div class="fila"><button class="pri" id="guardar">Guardar contacto</button><button id="cancelar" hidden>Cancelar</button></div>
+</section>
+
+<section>
+  <h2>3. Rearmar una difusión borrada</h2>
+  <p class="muted">Elegí la difusión, creala de nuevo en WhatsApp y tocá cada nombre a medida que lo agregás.</p>
+  <select id="rearmarLista"></select>
+  <div class="barra"><i id="barra" style="width:0"></i></div>
+  <div class="fila"><span class="muted" id="progreso"></span><button id="reiniciar">Empezar de nuevo</button></div>
+  <ul class="lista" id="rearmar"></ul>
+</section>
+
+<section>
+  <h2>4. Respaldo</h2>
+  <p class="muted">Los contactos se guardan solo en este celular. Guardá un respaldo cada tanto (por ejemplo, mandátelo por mail o a Drive).</p>
+  <div class="fila">
+    <button id="exportar">Guardar respaldo</button>
+    <button id="btnImportar">Cargar respaldo o CSV</button>
+    <input type="file" id="importar" accept=".json,.csv,.txt,text/csv,application/json" hidden>
+  </div>
+  <p class="muted">CSV: columnas <code>nombre,telefono,listas</code> (ej. <code>Ana,099123456,1|2</code>; 1 y 2 son las difusiones).</p>
+</section>
+
+</main>
+<script>
+{
+const CLAVE = 'difusiones-web-v1';
+const PAIS = '598'; // Uruguay
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// contacto: {id, nombre, telefono, listas:[0|1]}; listas = nombres de las 2 difusiones
+function base(d) { return { listas:['Difusión 1','Difusión 2'], contactos:[], texto:'', rearmados:[], ...(d || {}) }; }
+let estado = base((() => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } })());
+let archivos = [], tab = 0, editandoId = null, busqueda = '';
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { aviso('No se pudo guardar en este navegador.', true); } }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+function normalizar(tel) {
+  let t = String(tel).replace(/\D/g, '');
+  if (t.startsWith('00')) t = t.slice(2);
+  if (t.startsWith(PAIS)) return t;
+  if (t.startsWith('0')) t = t.slice(1);
+  if (t.length === 8) return PAIS + t;
+  return t;
+}
+function aviso(t, err) { const a = $('aviso'); a.textContent = t; a.className = err ? 'err' : ''; }
+function boton(texto, clase, fn) { const b = document.createElement('button'); b.textContent = texto; if (clase) b.className = clase; b.onclick = fn; return b; }
+function chip(texto, marcado) {
+  const l = document.createElement('label'); l.className = 'chip';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = marcado;
+  l.append(i, document.createTextNode(texto)); return l;
+}
+
+// 1. Compartir
+$('btnFotos').onclick = () => $('fotos').click();
+$('fotos').onchange = e => { archivos = [...e.target.files]; renderFotos(); };
+$('texto').oninput = e => { estado.texto = e.target.value; guardar(); };
+function renderFotos() {
+  const p = $('previas'); p.innerHTML = '';
+  archivos.forEach(f => { const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = f.name; p.append(img); });
+  $('btnFotos').textContent = archivos.length ? `Cambiar imagen (${archivos.length})` : 'Elegir imagen';
+}
+$('compartir').onclick = async () => {
+  if (!archivos.length) { aviso('Primero elegí una imagen.', true); return; }
+  const datos = { files: archivos };
+  if (estado.texto.trim()) datos.text = estado.texto.trim();
+  if (!navigator.canShare || !navigator.canShare({ files: archivos })) {
+    aviso('Este navegador no permite compartir imágenes. Probá con Chrome (Android) o Safari (iPhone).', true); return;
+  }
+  try { await navigator.share(datos); aviso('Listo. Verificá en WhatsApp que llegó a todos.'); }
+  catch (e) { if (e.name !== 'AbortError') aviso('No se pudo compartir: ' + e.message, true); }
+};
+function renderPasos() {
+  $('pasos').innerHTML = `<li>Tocá "Compartir en WhatsApp" y elegí <b>WhatsApp Business</b>.</li>
+    <li>Marcá <b>${esc(estado.listas[0])}</b>, <b>${esc(estado.listas[1])}</b> y el contacto, y enviá.</li>
+    <li>Si una difusión no aparece, puede que se haya borrado: usá "Rearmar una difusión borrada".</li>`;
+}
+
+// 2. Contactos
+function render() {
+  if (document.activeElement !== $('texto')) $('texto').value = estado.texto;
+  renderPasos();
+  const t = $('tabs'); t.innerHTML = '';
+  estado.listas.forEach((n, i) => { const b = boton(n, '', () => { tab = i; if (!editandoId) $('listasNuevo').innerHTML = ''; render(); }); b.setAttribute('aria-pressed', tab === i); t.append(b); });
+  const deLista = estado.contactos.filter(c => c.listas.includes(tab));
+  $('cuenta').textContent = deLista.length + ' contactos';
+  const q = busqueda.trim().toLowerCase(), qn = q.replace(/\D/g, '');
+  const ul = $('contactos'); ul.innerHTML = '';
+  deLista.filter(c => !q || c.nombre.toLowerCase().includes(q) || (qn && c.telefono.includes(qn)))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(c => {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="info"><b>${esc(c.nombre)}</b><small>+${esc(c.telefono)}</small></div><div class="acc"></div>`;
+      const bB = boton('Borrar', 'peligro', () => {
+        if (bB.dataset.ok) { borrar(c.id); return; }
+        bB.dataset.ok = '1'; bB.textContent = '¿Seguro?';
+        setTimeout(() => { if (bB.isConnected) { delete bB.dataset.ok; bB.textContent = 'Borrar'; } }, 3000);
+      });
+      li.lastChild.append(boton('Editar', '', () => editar(c)), bB);
+      ul.append(li);
+    });
+  if (!ul.children.length) ul.innerHTML = `<li class="muted">${deLista.length ? 'Ningún contacto coincide.' : 'Todavía no hay contactos en esta difusión.'}</li>`;
+
+  const ln = $('listasNuevo');
+  const previas = [...ln.querySelectorAll('input')].map(i => i.checked);
+  ln.innerHTML = '';
+  estado.listas.forEach((n, i) => ln.append(chip(n, previas.length ? previas[i] : i === tab)));
+
+  // 3. Rearmar
+  const sel = $('rearmarLista'), val = sel.value || '0';
+  sel.innerHTML = estado.listas.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  sel.value = val;
+  const li2 = Number(val), miembros = estado.contactos.filter(c => c.listas.includes(li2)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const ur = $('rearmar'); ur.innerHTML = '';
+  miembros.forEach(c => {
+    const hecho = estado.rearmados.includes(c.id);
+    const li = document.createElement('li'); if (hecho) li.className = 'hecho';
+    li.innerHTML = `<div class="info"><b>${esc(c.nombre)}</b><small>+${esc(c.telefono)}</small></div><div class="acc"></div>`;
+    li.lastChild.append(boton(hecho ? 'Agregado ✓' : 'Marcar agregado', hecho ? '' : 'pri', () => {
+      estado.rearmados = hecho ? estado.rearmados.filter(x => x !== c.id) : [...estado.rearmados, c.id];
+      guardar(); render();
+    }));
+    ur.append(li);
+  });
+  if (!miembros.length) ur.innerHTML = '<li class="muted">Esta difusión no tiene contactos guardados.</li>';
+  const n = miembros.filter(c => estado.rearmados.includes(c.id)).length;
+  $('progreso').textContent = `${n} de ${miembros.length} agregados`;
+  $('barra').style.width = miembros.length ? (100 * n / miembros.length) + '%' : '0';
+}
+$('rearmarLista').onchange = render;
+$('reiniciar').onclick = () => {
+  const li2 = Number($('rearmarLista').value);
+  const ids = estado.contactos.filter(c => c.listas.includes(li2)).map(c => c.id);
+  estado.rearmados = estado.rearmados.filter(x => !ids.includes(x)); guardar(); render();
+};
+$('buscar').oninput = e => { busqueda = e.target.value; render(); };
+$('renombrar').onclick = () => {
+  const b = $('renombrar');
+  if (b.dataset.editando) return;
+  b.dataset.editando = '1';
+  const inp = document.createElement('input'); inp.type = 'text'; inp.value = estado.listas[tab];
+  const ok = boton('Guardar nombre', 'pri', () => {
+    const v = inp.value.trim(); if (v) { estado.listas[tab] = v; guardar(); }
+    inp.remove(); ok.remove(); delete b.dataset.editando; b.hidden = false; render();
+  });
+  b.hidden = true; b.after(inp, ok); inp.focus();
+};
+function editar(c) {
+  editandoId = c.id; $('nombre').value = c.nombre; $('telefono').value = c.telefono;
+  $('listasNuevo').querySelectorAll('input').forEach((i, n) => i.checked = c.listas.includes(n));
+  $('guardar').textContent = 'Guardar cambios'; $('cancelar').hidden = false;
+  $('nombre').scrollIntoView({ block: 'center' }); $('nombre').focus();
+}
+function limpiar() {
+  editandoId = null; $('nombre').value = ''; $('telefono').value = '';
+  $('guardar').textContent = 'Guardar contacto'; $('cancelar').hidden = true;
+  $('listasNuevo').innerHTML = '';
+}
+function borrar(id) { estado.contactos = estado.contactos.filter(c => c.id !== id); estado.rearmados = estado.rearmados.filter(x => x !== id); guardar(); render(); }
+$('cancelar').onclick = () => { limpiar(); render(); };
+$('guardar').onclick = () => {
+  const nombre = $('nombre').value.trim(), telefono = normalizar($('telefono').value);
+  const listas = [...$('listasNuevo').querySelectorAll('input')].map((i, n) => i.checked ? n : -1).filter(n => n >= 0);
+  const msg = m => { $('cuenta').textContent = m; };
+  if (!nombre || telefono.length < 8) { msg('Falta el nombre o el teléfono no es válido.'); return; }
+  const dup = estado.contactos.find(c => c.telefono === telefono && c.id !== editandoId);
+  if (dup) { msg('Ese teléfono ya está guardado (' + dup.nombre + ').'); return; }
+  if (editandoId) Object.assign(estado.contactos.find(c => c.id === editandoId), { nombre, telefono, listas });
+  else estado.contactos.push({ id: nuevoId(), nombre, telefono, listas });
+  guardar(); limpiar(); render();
+};
+
+// 4. Respaldo
+$('exportar').onclick = async () => {
+  const nombre = `difusiones-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+  const archivo = new File([JSON.stringify(estado, null, 2)], nombre, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: 'Respaldo difusiones' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('btnImportar').onclick = () => $('importar').click();
+function parseCsv(txt) {
+  const filas = []; let fila = [], campo = '', comillas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (comillas) { if (ch === '"' && txt[i + 1] === '"') { campo += '"'; i++; } else if (ch === '"') comillas = false; else campo += ch; }
+    else if (ch === '"') comillas = true;
+    else if (ch === ',' || ch === ';') { fila.push(campo); campo = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; fila.push(campo); filas.push(fila); fila = []; campo = ''; }
+    else campo += ch;
+  }
+  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas.filter(f => f.some(x => x.trim()));
+}
+$('importar').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = (await f.text()).replace(/^﻿/, '').trim(); e.target.value = '';
+  let nuevos = 0;
+  if (txt.startsWith('{')) {
+    let d = null; try { d = JSON.parse(txt); } catch (err) {}
+    if (!d || !Array.isArray(d.contactos)) { $('cuenta').textContent = 'El archivo no es un respaldo válido.'; return; }
+    estado = base(d); nuevos = d.contactos.length;
+  } else {
+    const filas = parseCsv(txt);
+    if (filas.length && /nombre/i.test(filas[0][0])) filas.shift();
+    filas.forEach(([nombre = '', tel = '', ls = '']) => {
+      const telefono = normalizar(tel); if (!nombre.trim() || telefono.length < 8) return;
+      const listas = ls.split('|').map(s => Number(s.trim()) - 1).filter(n => n === 0 || n === 1);
+      const ex = estado.contactos.find(c => c.telefono === telefono);
+      if (ex) { ex.nombre = nombre.trim(); ex.listas = [...new Set([...ex.listas, ...listas])]; }
+      else { estado.contactos.push({ id: nuevoId(), nombre: nombre.trim(), telefono, listas }); nuevos++; }
+    });
+  }
+  guardar(); render(); $('cuenta').textContent = `Carga lista: ${nuevos} contactos nuevos.`;
+};
+
+render();
+}
+</script>
+</body>
+</html>
