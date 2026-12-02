@@ -1,6 +1,6 @@
 # Difusiones Comerciales: estado del proyecto
 
-Última actualización: 2026-12-01 (etapa 3: versión para celular del usuario de Dufour, con imágenes)
+Última actualización: 2026-12-02 (etapa 3: página publicada en GitHub Pages para el usuario de Dufour)
 
 ## Objetivo
 Enviar fácilmente un mensaje a 2 difusiones comerciales de WhatsApp y a contactos puntuales,
@@ -47,7 +47,11 @@ con una lista de contactos propia como respaldo para recuperar las difusiones si
 - Datos solo en `localStorage` del celular del usuario (clave `difusiones-web-v1`), con `navigator.storage.persist()`.
 - Probada en Chrome headless 375px con `navigator.share` simulado: compartir con/sin imagen, alta por pestaña, renombrar,
   rearmar con progreso, persistencia tras recarga, sin desborde ni errores. Se corrigió un error de lista por defecto al cambiar de pestaña.
-- **Pendiente decisión de Diego**: publicarla en GitHub Pages (recomendado), mandar el archivo, o solo guía de WhatsApp.
+- **Publicada** (decisión de Diego: GitHub Pages): https://diegogimenezinf.github.io/difusiones/
+  - Repo público `diegogimenezinf/difusiones` (rama `main`, raíz). Contiene `index.html` (copia de `web/index.html`), README.md y ESTADO.md.
+  - Para actualizar: copiar `web/index.html` a `index.html` del repo, commit y push a `main`; Pages se republica solo.
+  - Desde la sesión de Claude no se puede crear repos ni activar Pages por API: Diego lo hizo a mano.
+  - Verificado 2026-12-02: la página carga en Chrome y muestra todas las secciones.
 - El artifact y `difusiones.html` (etapas 1–2) quedan como están; no se usan para el usuario de Dufour.
 
 ## Completado
@@ -76,5 +80,5 @@ con una lista de contactos propia como respaldo para recuperar las difusiones si
 - Si dos dispositivos editan a la vez, gana la última escritura.
 
 ## Próximo paso
-Según la elección de Diego: crear repo y publicar `web/index.html` en GitHub Pages, pasarle el link al usuario de Dufour,
-y que pruebe en su celular si las difusiones aparecen en el menú Compartir de WhatsApp Business.
+Diego le pasa el link al usuario de Dufour. Ese usuario prueba en su celular: compartir una imagen y verificar si las
+2 difusiones aparecen en el menú Compartir de WhatsApp Business; cargar los contactos y guardar un respaldo.
